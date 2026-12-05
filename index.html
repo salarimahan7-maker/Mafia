@@ -2,47 +2,14 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#12161f">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="دستیار گاد">
-    <link rel="manifest" id="pwa-manifest">
-    <script>
-      (function() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512; canvas.height = 512;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#1e2532';
-        ctx.beginPath();
-        ctx.roundRect(0, 0, 512, 512, 100);
-        ctx.fill();
-        ctx.font = '320px serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('🕵️‍♂️', 256, 275);
-        const iconUrl = canvas.toDataURL('image/png');
-
-        const manifest = {
-          name: "دستیار اختصاصی گاد مافیا",
-          short_name: "دستیار گاد",
-          start_url: location.href,
-          display: "standalone",
-          background_color: "#12161f",
-          theme_color: "#12161f",
-          icons: [{ src: iconUrl, sizes: "512x512", type: "image/png" }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
-        document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
-      })();
-    </script>
-    <title>دستیار اختصاصی گاد مافیا 🕵️‍♂️</title>
-    
-    <!-- آیکون اختصاصی برای نصب روی صفحه اصلی گوشی -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%231e2532%22/><text y=%22.9em%22 font-size=%2275%22 x=%2212%22>🕵️‍♂️</text></svg>">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%231e2532%22/><text y=%22.9em%22 font-size=%2275%22 x=%2212%22>🕵️‍♂️</text></svg>">
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دستیار گاد مافیا 🕵️‍♂️</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <!-- کتابخانه Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <!-- کتابخانه تولید QR Code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <style>
         :root {
@@ -57,44 +24,27 @@
             --text-main: #ecf0f1;
             --text-muted: #95a5a6;
         }
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
         body {
             font-family: 'Vazirmatn', Tahoma, sans-serif;
             background-color: var(--bg-dark);
             color: var(--text-main);
             text-align: center;
-            padding: 12px;
+            padding: 15px;
             margin: 0;
-            user-select: none;
-        }
-        .app-header {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-        .app-header h1 {
-            margin: 0;
-            font-size: 22px;
-            color: var(--accent-orange);
         }
         .container {
             background-color: var(--card-bg);
-            padding: 20px 16px;
-            border-radius: 18px;
+            padding: 25px;
+            border-radius: 16px;
             max-width: 720px;
-            margin: 8px auto;
+            margin: 15px auto;
             box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-            border: 1px solid rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.05);
         }
         input[type="number"], input[type="text"], select {
-            padding: 11px 12px;
+            padding: 10px 12px;
             font-size: 15px;
-            border-radius: 10px;
+            border-radius: 8px;
             border: 1px solid #3d4b64;
             background-color: #161b24;
             color: white;
@@ -102,38 +52,64 @@
             margin: 5px;
             font-family: inherit;
         }
-        input[type="number"] { width: 85px; }
-        .name-input { width: 90%; max-width: 260px; margin: 6px; }
+        input[type="number"] { width: 80px; }
+        .name-input { width: 85%; max-width: 240px; margin: 8px; }
         
         button {
             color: white;
             border: none;
-            padding: 12px 18px;
+            padding: 11px 18px;
             font-size: 15px;
-            border-radius: 10px;
+            border-radius: 8px;
             cursor: pointer;
             font-family: inherit;
             font-weight: bold;
             margin-top: 8px;
-            transition: 0.15s transform, 0.2s background-color;
+            transition: 0.2s transform, 0.2s background-color;
         }
-        button:active { transform: scale(0.96); }
+        button:active { transform: scale(0.97); }
         .btn-blue { background-color: var(--accent-blue); }
+        .btn-blue:hover { background-color: #2980b9; }
         .btn-green { background-color: #27ae60; }
-        .btn-red { background-color: var(--accent-red); }
+        .btn-green:hover { background-color: var(--accent-green); }
+        .btn-red { background-color: #e74c3c; }
+        .btn-red:hover { background-color: #c0392b; }
         .btn-orange { background-color: #e67e22; }
+        .btn-orange:hover { background-color: #d35400; }
         .btn-purple { background-color: #9b59b6; }
-        .btn-add { background-color: #9b59b6; font-size: 14px; padding: 9px 14px; }
+        .btn-purple:hover { background-color: #8e44ad; }
+        .btn-add { background-color: #9b59b6; font-size: 14px; padding: 8px 14px; }
+
+        .mode-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .mode-card {
+            background-color: var(--section-bg);
+            padding: 25px 15px;
+            border-radius: 14px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+        .mode-card:hover {
+            border-color: var(--accent-orange);
+            transform: translateY(-4px);
+        }
+        .mode-card h3 { margin: 10px 0 8px; font-size: 20px; }
+        .mode-card p { font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.6; }
 
         .setup-group {
-            margin: 15px 0;
+            margin: 18px 0;
             padding: 16px;
             background-color: var(--section-bg);
-            border-radius: 14px;
+            border-radius: 12px;
         }
         .warning-box {
             background-color: #c0392b;
-            padding: 14px;
+            padding: 15px;
             border-radius: 10px;
             margin-top: 15px;
             display: none;
@@ -141,31 +117,33 @@
         
         .role-section {
             background-color: var(--section-bg);
-            padding: 14px;
-            border-radius: 14px;
-            margin-bottom: 14px;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
             text-align: right;
         }
         .role-section h3 { margin-top: 0; text-align: center; }
         .roles-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-            gap: 8px;
-            margin-top: 10px;
+            grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
         }
         .roles-grid label {
             background-color: var(--card-bg);
             padding: 10px 8px;
-            border-radius: 10px;
+            border-radius: 8px;
             cursor: pointer;
             display: flex;
             align-items: center;
             font-size: 14px;
             border: 1px solid transparent;
+            transition: 0.2s;
         }
+        .roles-grid label:hover { border-color: var(--accent-blue); }
         .roles-grid input { margin-left: 8px; transform: scale(1.2); }
         .add-role-box {
-            margin-top: 12px;
+            margin-top: 15px;
             text-align: center;
             border-top: 1px dashed #536482;
             padding-top: 10px;
@@ -173,25 +151,70 @@
 
         .players-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-            gap: 12px;
-            margin-top: 18px;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
         }
         .player-card {
             background: linear-gradient(135deg, #2980b9, #3498db);
             color: white;
             padding: 22px 10px;
-            border-radius: 14px;
+            border-radius: 12px;
             font-size: 17px;
             font-weight: bold;
             cursor: pointer;
             box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: 0.2s;
         }
         .player-card.seen { 
             background: #3d4859; 
             color: #95a5a6; 
             cursor: not-allowed;
             box-shadow: none;
+        }
+
+        .room-code-banner {
+            background: linear-gradient(135deg, #d35400, #f39c12);
+            color: #12161f;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .qr-wrapper {
+            background-color: white;
+            padding: 14px;
+            border-radius: 14px;
+            display: inline-block;
+            margin: 12px auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        .lobby-player-chip {
+            display: inline-block;
+            background-color: #161b24;
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+            padding: 8px 14px;
+            border-radius: 20px;
+            margin: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .secret-role-card {
+            background: linear-gradient(145deg, #1e2532, #273042);
+            border: 2px solid var(--accent-orange);
+            border-radius: 18px;
+            padding: 30px 20px;
+            margin: 20px auto;
+            max-width: 380px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        .blurred-role {
+            filter: blur(14px);
+            user-select: none;
+            transition: 0.3s;
         }
         
         .modal {
@@ -201,51 +224,57 @@
             backdrop-filter: blur(5px);
         }
         .modal-content {
-            background-color: var(--card-bg); padding: 28px 20px; border-radius: 18px; 
-            text-align: center; border: 2px solid var(--accent-orange); min-width: 290px; max-width: 92%;
+            background-color: var(--card-bg); padding: 30px 22px; border-radius: 16px; 
+            text-align: center; border: 2px solid var(--accent-orange); min-width: 300px; max-width: 92%;
         }
 
         .last-move-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
-            gap: 10px;
-            margin: 18px 0;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
         }
         .lm-card {
             background: linear-gradient(145deg, #8e44ad, #9b59b6);
             color: white;
-            padding: 22px 8px;
+            padding: 24px 10px;
             border-radius: 12px;
-            font-size: 20px;
+            font-size: 22px;
             font-weight: bold;
             cursor: pointer;
             border: 2px solid #d2b4de;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            transition: 0.2s;
         }
+        .lm-card:hover { transform: translateY(-3px); }
         .lm-card.used {
             background: #2c3545;
             color: #7f8c8d;
             border-color: #3d4b64;
-            font-size: 13px;
+            font-size: 14px;
             cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
             text-decoration: line-through;
         }
         
         .dashboard-header { 
             display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; 
-            background-color: var(--section-bg); padding: 12px 15px; border-radius: 14px; 
-            margin-bottom: 12px; border-bottom: 3px solid var(--accent-orange); gap: 8px;
+            background-color: var(--section-bg); padding: 12px 18px; border-radius: 12px; 
+            margin-bottom: 12px; border-bottom: 3px solid var(--accent-orange); gap: 10px;
         }
-        .phase-badge { font-size: 16px; font-weight: bold; color: var(--accent-orange); }
+        .phase-badge { font-size: 17px; font-weight: bold; color: var(--accent-orange); }
         .timer-box { 
             font-size: 24px; background-color: #161b24; color: #ff4757; 
-            padding: 4px 14px; border-radius: 10px; font-weight: bold; border: 1px solid #ff4757;
+            padding: 4px 14px; border-radius: 8px; font-weight: bold; border: 1px solid #ff4757;
+            transition: 0.3s;
         }
         .timer-finished { background-color: #ff4757; color: white; animation: pulse 0.8s infinite; }
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
 
         .team-counters {
             display: flex; justify-content: space-around; background-color: #161b24;
-            padding: 10px; border-radius: 12px; margin-bottom: 14px; font-size: 14px; font-weight: bold;
+            padding: 10px; border-radius: 10px; margin-bottom: 15px; font-size: 15px; font-weight: bold;
         }
         .count-mafia { color: #ff6b81; }
         .count-citizen { color: #70a1ff; }
@@ -253,50 +282,110 @@
 
         .top-actions { 
             display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; 
-            margin-bottom: 14px; border-bottom: 1px dashed #3d4b64; padding-bottom: 14px; 
+            margin-bottom: 15px; border-bottom: 1px dashed #3d4b64; padding-bottom: 15px; 
         }
         
         .god-player-row { 
             display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; 
-            background-color: var(--section-bg); padding: 12px; border-radius: 12px; 
+            background-color: var(--section-bg); padding: 12px; border-radius: 10px; 
             margin-bottom: 10px; border-right: 5px solid var(--accent-green); gap: 10px;
         }
         .god-player-row.dead { border-right: 5px solid var(--accent-red); opacity: 0.55; }
         .god-player-row.silenced { border-right: 5px solid var(--accent-orange); }
         
-        .p-info { flex: 1; text-align: right; min-width: 140px; }
+        .p-info { flex: 1; text-align: right; min-width: 150px; }
         .p-name { font-size: 17px; font-weight: bold; color: white; }
         .p-role { font-size: 13px; color: #f1c40f; display: block; margin-top: 2px; }
         .p-stats { font-size: 12px; color: var(--text-muted); display: block; margin-top: 3px; }
         
         .p-actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
-        .action-btn { padding: 7px 10px; font-size: 12px; border-radius: 8px; margin: 0; }
-        .vote-input { width: 46px; font-size: 14px; padding: 6px; }
+        .action-btn { padding: 6px 10px; font-size: 12px; border-radius: 6px; margin: 0; }
+        .vote-input { width: 45px; font-size: 14px; padding: 5px; }
         
         .log-panel { 
-            background-color: #0d1017; padding: 12px; border-radius: 12px; height: 140px; 
+            background-color: #0d1017; padding: 12px; border-radius: 10px; height: 140px; 
             overflow-y: auto; text-align: right; font-size: 13px; color: #2ecc71; 
             margin-top: 10px; border: 1px solid #273042; line-height: 1.6;
         }
         
         .night-act-row { 
             display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; 
-            background-color: var(--card-bg); padding: 10px; margin-bottom: 8px; border-radius: 10px; gap: 8px;
+            background-color: var(--card-bg); padding: 10px; margin-bottom: 8px; border-radius: 8px; gap: 8px;
         }
         .night-act-row label { font-weight: bold; color: #f1c40f; min-width: 110px; }
-        .night-act-row select, .night-act-row input { flex: 1; min-width: 140px; text-align: right; padding: 8px; margin: 0; }
+        .night-act-row select, .night-act-row input { flex: 1; min-width: 140px; text-align: right; padding: 7px; margin: 0; }
     </style>
 </head>
 <body>
 
-    <div class="app-header">
-        <span style="font-size: 28px;">🕵️‍♂️</span>
-        <h1>دستیار اختصاصی گاد مافیا</h1>
+    <!-- صفحه خانه: انتخاب حالت آفلاین یا آنلاین -->
+    <div class="container" id="homeScreen">
+        <h1 style="margin-bottom: 5px;">دستیار مافیا 🕵️‍♂️</h1>
+        <p style="color: var(--text-muted); font-size: 14px;">حالت بازی را انتخاب کنید:</p>
+
+        <div class="mode-cards">
+            <div class="mode-card" onclick="selectMode('offline')">
+                <div style="font-size: 40px;">📱</div>
+                <h3 style="color: var(--accent-blue);">بازی آفلاین (تک‌گوشی)</h3>
+                <p>تمام مراحل روی گوشی گرداننده انجام می‌شود. بدون نیاز به اینترنت و سرور.</p>
+            </div>
+
+            <div class="mode-card" onclick="selectMode('online_god')">
+                <div style="font-size: 40px;">🌐</div>
+                <h3 style="color: var(--accent-orange);">ساخت اتاق آنلاین (گاد)</h3>
+                <p>ساخت QR Code و کد ۴ رقمی تا هر بازیکن نقشش را روی گوشی خودش ببیند.</p>
+            </div>
+
+            <div class="mode-card" onclick="selectMode('online_player')">
+                <div style="font-size: 40px;">🎭</div>
+                <h3 style="color: var(--accent-green);">ورود به بازی (بازیکن)</h3>
+                <p>کد ۴ رقمی اتاق را بزنید و نقش مخفی خودتان را دریافت کنید.</p>
+            </div>
+        </div>
     </div>
 
-    <!-- مرحله 1: تنظیم تعداد بازیکنان -->
-    <div class="container" id="step1">
-        <h2 style="margin-top: 0;">تنظیمات اولیه بازی ⚙️</h2>
+    <!-- صفحه ورود بازیکن آنلاین -->
+    <div class="container" id="playerJoinScreen" style="display: none;">
+        <h1>ورود به اتاق بازی 🎭</h1>
+        <div class="setup-group">
+            <label>کد ۴ رقمی اتاق:</label><br>
+            <input type="number" id="joinRoomCode" placeholder="مثلاً 4821" style="width: 180px; font-size: 20px; letter-spacing: 3px;"><br><br>
+            <label>نام شما در بازی:</label><br>
+            <input type="text" id="joinPlayerName" class="name-input" placeholder="نام خود را وارد کنید..."><br><br>
+            <button class="btn-green" style="width: 80%;" onclick="joinOnlineRoom()">ورود به لابی 🚀</button><br>
+            <button class="btn-red" style="width: 80%; font-size: 13px;" onclick="backToHome()">بازگشت به صفحه اصلی</button>
+        </div>
+    </div>
+
+    <!-- صفحه اختصاصی بازیکن آنلاین -->
+    <div class="container" id="playerGameScreen" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <span style="font-size: 13px; color: var(--text-muted);">اتاق: <b id="pScreenRoomCode" style="color:white;"></b></span>
+            <span id="pScreenPhase" style="background: var(--section-bg); padding: 5px 12px; border-radius: 8px; color: var(--accent-orange); font-weight: bold; font-size: 14px;">در انتظار شروع...</span>
+        </div>
+
+        <h2 id="pScreenName" style="margin: 10px 0 5px;"></h2>
+        <div id="pScreenAliveBadge" style="display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 13px; font-weight: bold; background: #1e8449; color: white;">زنده در بازی ✅</div>
+
+        <div class="secret-role-card">
+            <p style="color: var(--text-muted); margin-top: 0; font-size: 14px;">نقش مخفی شما:</p>
+            <div id="pSecretRoleContainer">
+                <div style="font-size: 22px; color: var(--accent-blue); margin: 25px 0;">⏳ در انتظار پخش نقش توسط گاد...</div>
+            </div>
+            <button id="toggleBlurBtn" class="btn-purple" style="display: none; width: 100%; margin-top: 15px;" onclick="toggleRoleBlur()">مخفی / نمایش نقش 👁️</button>
+        </div>
+
+        <div class="setup-group" style="text-align: right;">
+            <h4 style="margin: 0 0 10px; color: var(--text-muted); text-align: center;">وضعیت بازیکنان اتاق:</h4>
+            <div id="pScreenPlayersList" style="font-size: 14px; line-height: 1.8;"></div>
+        </div>
+
+        <button class="btn-red" style="font-size: 13px;" onclick="leaveOnlinePlayer()">خروج از اتاق 🚪</button>
+    </div>
+
+    <!-- مرحله 1: تعداد -->
+    <div class="container" id="step1" style="display: none;">
+        <h1 id="step1Title">تنظیمات اولیه بازی ⚙️</h1>
         <div class="setup-group">
             <label style="font-size: 17px;">تعداد کل بازیکن‌ها:</label><br>
             <input type="number" id="totalPlayers" min="3" value="10"><br>
@@ -313,12 +402,13 @@
                 <button class="btn-red" onclick="goToStep2()">تایید و ادامه 🚀</button>
             </div>
         </div>
+        <button class="btn-red" style="font-size: 13px;" onclick="backToHome()">بازگشت به منوی اصلی</button>
     </div>
 
     <!-- مرحله 2: انتخاب نقش ها -->
     <div class="container" id="step2" style="display: none;">
-        <h2 style="margin-top: 0;">انتخاب نقش‌ها 🎭</h2>
-        <p style="color: var(--accent-orange); font-size: 14px;">دقیقاً به تعداد بازیکن‌ها (<b id="targetRoleCountBadge">0</b> نفر)، نقش انتخاب کنید.</p>
+        <h1>انتخاب نقش‌ها 🎭</h1>
+        <p style="color: var(--accent-orange);">دقیقاً به تعداد بازیکن‌ها، نقش انتخاب کنید.</p>
         
         <div class="role-section" id="mafiaSection">
             <h3 style="color: #ff6b81;">تیم مافیا 🎩</h3>
@@ -351,7 +441,7 @@
 
     <!-- مرحله 3: سوال کارت حرکت آخر -->
     <div class="container" id="step3" style="display: none;">
-        <h2 style="margin-top: 0;">کارت حرکت آخر 🃏</h2>
+        <h1>کارت حرکت آخر 🃏</h1>
         <div class="setup-group">
             <p style="font-size: 17px;">آیا در این سناریو کارت حرکت آخر داریم؟</p>
             <label style="font-size: 18px; margin-left: 20px; cursor: pointer;">
@@ -361,31 +451,53 @@
                 <input type="radio" name="lastMoveOption" value="no"> خیر، نداریم ❌
             </label>
             <br><br>
-            <button class="btn-green" style="width: 100%; font-size: 17px;" onclick="goToStep4()">تایید و ورود اسامی 📝</button>
+            <button class="btn-green" style="width: 100%; font-size: 17px;" onclick="goToStep4()">تایید و ادامه 📝</button>
         </div>
     </div>
 
-    <!-- مرحله 4: ورود اسامی بازیکنان -->
+    <!-- مرحله 4 (آفلاین): ورود اسامی -->
     <div class="container" id="step4" style="display: none;">
-        <h2 style="margin-top: 0;">ورود اسامی بازیکنان 👥</h2>
+        <h1>ورود اسامی بازیکنان 👥</h1>
         <div id="namesContainer" class="setup-group"></div>
-        <button class="btn-green" style="width: 100%; font-size: 17px;" onclick="assignRolesAndGoToStep5()">تقسیم تصادفی نقش‌ها 🎲</button>
+        <button class="btn-green" style="width: 100%; font-size: 17px;" onclick="assignRolesAndGoToStep5()">پخش نقش‌ها 🎲</button>
     </div>
 
-    <!-- مرحله 5: پخش نقش‌ها بین بازیکنان -->
+    <!-- مرحله 4 (آنلاین): لابی انتظار گاد -->
+    <div class="container" id="onlineLobbyScreen" style="display: none;">
+        <h1>لابی اتاق آنلاین 🌐</h1>
+        <div class="room-code-banner">
+            کد اتاق: <span id="displayRoomCode" style="font-size: 30px; letter-spacing: 4px;">----</span>
+        </div>
+
+        <div class="qr-wrapper" id="lobbyQrCode"></div>
+        <p style="color: var(--text-muted); font-size: 13px; margin-top: 5px;">
+            بازیکنان با دوربین گوشی QR Code را اسکن کنند (کد اتاق خودکار پر می‌شود) یا وارد سایت شوند و کد را بزنند.
+        </p>
+
+        <div class="setup-group">
+            <h3>بازیکنان حاضر در لابی (<span id="lobbyJoinedCount">0</span> از <span id="lobbyTargetCount">0</span>):</h3>
+            <div id="lobbyPlayersContainer" style="min-height: 60px; margin-top: 10px;">
+                <span style="color: var(--text-muted); font-size: 13px;">در انتظار ورود بازیکنان...</span>
+            </div>
+        </div>
+
+        <button class="btn-green" id="distributeOnlineBtn" style="width: 100%; font-size: 17px;" onclick="distributeOnlineRoles()">پخش نقش‌ها روی گوشی بازیکنان و ورود به پنل 🚀</button>
+    </div>
+
+    <!-- مرحله 5 (آفلاین): پخش نقش‌ها -->
     <div class="container" id="step5" style="display: none;">
-        <h2 style="margin-top: 0;">پخش نقش‌ها 🎭</h2>
-        <p style="color: var(--text-muted); font-size: 14px;">گوشی را به هر بازیکن بدهید تا روی اسم خود کلیک کند. کارت پس از مشاهده قفل می‌شود.</p>
+        <h1>پخش نقش‌ها 🎭</h1>
+        <p style="color: var(--text-muted);">گوشی را به بازیکن بدهید تا روی اسم خود کلیک کند. کارت پس از مشاهده قفل می‌شود.</p>
         <div class="players-grid" id="playersGrid"></div>
         <br>
-        <button class="btn-red" style="width: 100%; font-size: 17px; margin-top: 20px;" onclick="startMainGame()">ورود به پنل گرداننده 🚀</button>
+        <button class="btn-red" style="width: 100%; font-size: 17px; margin-top: 25px;" onclick="startMainGame()">ورود به پنل گرداننده 🚀</button>
     </div>
 
-    <!-- پاپ‌آپ نمایش نقش به بازیکن -->
+    <!-- پاپ‌آپ نمایش نقش (آفلاین) -->
     <div id="roleModal" class="modal">
         <div class="modal-content">
             <h2 id="modalPlayerName" style="color: white; margin-top: 0;"></h2>
-            <p style="color: var(--text-muted);">نقش مخفی شما در این بازی:</p>
+            <p style="color: var(--text-muted);">نقش شما در این بازی:</p>
             <div id="modalRoleName" style="font-size: 34px; color: #f1c40f; margin: 20px 0; font-weight: bold;"></div>
             <button class="btn-green" style="width: 100%;" onclick="closeRoleModal()">نقشم را دیدم (قفل کارت) 🔒</button>
         </div>
@@ -435,6 +547,7 @@
         <div class="dashboard-header">
             <div class="phase-badge">
                 فاز: <span id="phaseDisplay">معارفه (روز 0)</span>
+                <span id="onlineBadge" style="display:none; background:#27ae60; color:white; font-size:12px; padding:2px 8px; border-radius:6px; margin-right:6px;">آنلاین | کد: <b id="dashRoomCode"></b></span>
             </div>
             <div style="display: flex; align-items: center; gap: 6px;">
                 <span id="globalTimer" class="timer-box">00:00</span>
@@ -471,6 +584,19 @@
     </div>
 
     <script>
+        const FIREBASE_DB_URL = "https://mafia-bbc7a-default-rtdb.firebaseio.com"; 
+        let db = null;
+        if (FIREBASE_DB_URL && FIREBASE_DB_URL.startsWith("http")) {
+            try {
+                firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
+                db = firebase.database();
+            } catch (e) { console.error("خطای فایربیس:", e); }
+        }
+
+        let gameMode = "offline";
+        let onlineRoomCode = null;
+        let onlineLobbyPlayers = [];
+
         let defaultMafia = ["پدرخوانده", "دکتر لکتر", "افسونگر", "معشوقه", "تروریست", "بمبگذار", "وکیل", "ناتو", "شیاد", "مافیای ساده"];
         let defaultCitizen = ["دکتر", "جانسخت", "محافظ", "کارآگاه", "تک‌تیرانداز", "تفنگدار", "فرشته", "فدایی", "هکر", "کابوی", "تکاور", "ماسون", "شهردار", "روانشناس", "خبرنگار", "کشیش"];
         let defaultIndependent = ["زودیاک", "جانی", "جانان"];
@@ -487,6 +613,159 @@
         let isDay = true; 
         let timerInterval;
         let selectedRolesGlobal = [];
+
+        function hideAllScreens() {
+            ["homeScreen", "playerJoinScreen", "playerGameScreen", "step1", "step2", "step3", "step4", "step5", "onlineLobbyScreen", "godDashboard"].forEach(id => {
+                document.getElementById(id).style.display = "none";
+            });
+        }
+
+        function backToHome() {
+            if (window.history.replaceState) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            hideAllScreens();
+            document.getElementById("homeScreen").style.display = "block";
+        }
+
+        function selectMode(mode) {
+            if ((mode === "online_god" || mode === "online_player") && !db) {
+                alert("⚠️ اتصال به دیتابیس آنلاین برقرار نشد. اینترنت خود را بررسی کنید.");
+                return;
+            }
+            gameMode = mode;
+            hideAllScreens();
+
+            if (mode === "offline") {
+                document.getElementById("step1Title").innerText = "تنظیمات بازی آفلاین 📱";
+                document.getElementById("step1").style.display = "block";
+            } else if (mode === "online_god") {
+                document.getElementById("step1Title").innerText = "تنظیمات اتاق آنلاین 🌐";
+                document.getElementById("step1").style.display = "block";
+            } else if (mode === "online_player") {
+                document.getElementById("playerJoinScreen").style.display = "block";
+            }
+        }
+
+        function getOrCreatePlayerToken() {
+            let token = localStorage.getItem("mafiaPlayerToken");
+            if (!token) {
+                token = "p_" + Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
+                localStorage.setItem("mafiaPlayerToken", token);
+            }
+            return token;
+        }
+
+        function joinOnlineRoom() {
+            if (!db) {
+                alert("⚠️ اتصال به دیتابیس برقرار نیست.");
+                return;
+            }
+            const code = document.getElementById("joinRoomCode").value.trim();
+            const name = document.getElementById("joinPlayerName").value.trim();
+
+            if (code.length < 4) { alert("لطفاً کد ۴ رقمی اتاق را درست وارد کنید."); return; }
+            if (!name) { alert("لطفاً نام خود را وارد کنید."); return; }
+
+            const token = getOrCreatePlayerToken();
+
+            db.ref(`rooms/${code}/meta`).once("value", snapshot => {
+                if (!snapshot.exists()) {
+                    alert("❌ اتاقی با این کد پیدا نشد!");
+                    return;
+                }
+                db.ref(`rooms/${code}/lobby/${token}`).set({
+                    name: name,
+                    joinedAt: Date.now()
+                });
+
+                localStorage.setItem("mafiaActivePlayerRoom", JSON.stringify({ code, name, token }));
+                enterPlayerGameScreen(code, name, token);
+            });
+        }
+
+        function enterPlayerGameScreen(code, name, token) {
+            hideAllScreens();
+            document.getElementById("playerGameScreen").style.display = "block";
+            document.getElementById("pScreenRoomCode").innerText = code;
+            document.getElementById("pScreenName").innerText = name;
+
+            db.ref(`rooms/${code}/private/${token}`).on("value", snap => {
+                const data = snap.val();
+                const container = document.getElementById("pSecretRoleContainer");
+                const blurBtn = document.getElementById("toggleBlurBtn");
+
+                if (data && data.role) {
+                    let teamIcon = data.team === 'mafia' ? '🎩 مافیا' : (data.team === 'independent' ? '🐺 مستقل' : '🧑‍🌾 شهروند');
+                    let teamColor = data.team === 'mafia' ? '#ff6b81' : (data.team === 'independent' ? '#eccc68' : '#70a1ff');
+                    container.innerHTML = `
+                        <div style="font-size: 34px; font-weight: bold; color: #f1c40f; margin: 12px 0;">${data.role}</div>
+                        <div style="font-size: 16px; font-weight: bold; color: ${teamColor};">${teamIcon}</div>
+                    `;
+                    blurBtn.style.display = "inline-block";
+                } else {
+                    container.innerHTML = `<div style="font-size: 18px; color: var(--accent-blue); margin: 20px 0;">⏳ در انتظار پخش نقش توسط گاد...</div>`;
+                    blurBtn.style.display = "none";
+                }
+            });
+
+            db.ref(`rooms/${code}/public`).on("value", snap => {
+                const pub = snap.val();
+                if (!pub) return;
+                if (pub.phaseText) document.getElementById("pScreenPhase").innerText = pub.phaseText;
+                if (pub.players) {
+                    let html = "";
+                    pub.players.forEach(p => {
+                        if (p.token === token) {
+                            const badge = document.getElementById("pScreenAliveBadge");
+                            if (p.isAlive) {
+                                badge.innerText = "زنده در بازی ✅";
+                                badge.style.background = "#1e8449";
+                            } else {
+                                badge.innerText = "حذف شده از بازی 💀";
+                                badge.style.background = "#c0392b";
+                            }
+                        }
+                        html += `<div>${p.isAlive ? '🟢' : '💀'} <b>${p.name}</b> ${p.silenced && p.isAlive ? '<span style="color:#f39c12;">(سایلنت)</span>' : ''}</div>`;
+                    });
+                    document.getElementById("pScreenPlayersList").innerHTML = html;
+                }
+            });
+        }
+
+        function toggleRoleBlur() {
+            document.getElementById("pSecretRoleContainer").classList.toggle("blurred-role");
+        }
+
+        function leaveOnlinePlayer() {
+            if (confirm("آیا از اتاق خارج می‌شوید؟")) {
+                localStorage.removeItem("mafiaActivePlayerRoom");
+                window.location.href = window.location.pathname;
+            }
+        }
+
+        function syncPublicStateToFirebase() {
+            if (gameMode !== "online_god" || !db || !onlineRoomCode) return;
+            const phaseText = document.getElementById("phaseDisplay").innerText;
+            const publicPlayers = playersData.map(p => ({
+                token: p.token,
+                name: p.name,
+                isAlive: p.isAlive,
+                silenced: p.silenced
+            }));
+            db.ref(`rooms/${onlineRoomCode}/public`).set({
+                phaseText: phaseText,
+                players: publicPlayers
+            });
+        }
+
+        function syncPlayerPrivateRoleToFirebase(player) {
+            if (gameMode !== "online_god" || !db || !onlineRoomCode || !player.token) return;
+            db.ref(`rooms/${onlineRoomCode}/private/${player.token}`).set({
+                role: player.role,
+                team: player.team
+            });
+        }
 
         function initLastMoveDeck() {
             let shuffled = [...baseLastMoveCards].sort(() => Math.random() - 0.5);
@@ -512,6 +791,8 @@
 
         function saveGameState() {
             const state = {
+                gameMode,
+                onlineRoomCode,
                 playersData,
                 dayCount,
                 isDay,
@@ -523,15 +804,38 @@
                 logHtml: document.getElementById("gameLog").innerHTML,
                 inGame: document.getElementById("godDashboard").style.display === "block"
             };
-            localStorage.setItem("mafiaGodOnlyApp_v1", JSON.stringify(state));
+            localStorage.setItem("mafiaGodState_v5", JSON.stringify(state));
         }
 
         function loadGameState() {
-            const saved = localStorage.getItem("mafiaGodOnlyApp_v1");
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomFromUrl = urlParams.get("room");
+            if (roomFromUrl) {
+                hideAllScreens();
+                document.getElementById("playerJoinScreen").style.display = "block";
+                document.getElementById("joinRoomCode").value = roomFromUrl;
+                document.getElementById("joinPlayerName").focus();
+                return;
+            }
+
+            const savedPlayer = localStorage.getItem("mafiaActivePlayerRoom");
+            if (savedPlayer && db) {
+                try {
+                    const pInfo = JSON.parse(savedPlayer);
+                    if (pInfo && pInfo.code && pInfo.token) {
+                        enterPlayerGameScreen(pInfo.code, pInfo.name, pInfo.token);
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            const saved = localStorage.getItem("mafiaGodState_v5");
             if (!saved) return;
             try {
                 const state = JSON.parse(saved);
                 if (state && state.inGame && state.playersData && state.playersData.length > 0) {
+                    gameMode = state.gameMode || "offline";
+                    onlineRoomCode = state.onlineRoomCode || null;
                     playersData = state.playersData;
                     dayCount = state.dayCount;
                     isDay = state.isDay;
@@ -542,9 +846,14 @@
                     if (state.defaultCitizen) defaultCitizen = state.defaultCitizen;
                     if (state.defaultIndependent) defaultIndependent = state.defaultIndependent;
                     
-                    document.getElementById("step1").style.display = "none";
+                    hideAllScreens();
                     document.getElementById("godDashboard").style.display = "block";
                     document.getElementById("gameLog").innerHTML = state.logHtml || "";
+
+                    if (gameMode === "online_god" && onlineRoomCode) {
+                        document.getElementById("onlineBadge").style.display = "inline-block";
+                        document.getElementById("dashRoomCode").innerText = onlineRoomCode;
+                    }
                     
                     updateLastMoveBtnCounter();
                     updatePhaseUI();
@@ -556,8 +865,8 @@
         }
 
         function resetGameConfirm() {
-            if (confirm("⚠️ آیا مطمئن هستید که می‌خواهید بازی فعلی را پاک کرده و یک بازی جدید شروع کنید؟")) {
-                localStorage.removeItem("mafiaGodOnlyApp_v1");
+            if (confirm("⚠️ آیا مطمئن هستید که می‌خواهید بازی فعلی را پاک کرده و به صفحه اصلی برگردید؟")) {
+                localStorage.removeItem("mafiaGodState_v5");
                 location.reload();
             }
         }
@@ -597,7 +906,6 @@
         function goToStep2() {
             document.getElementById("step1").style.display = "none";
             document.getElementById("step2").style.display = "block";
-            document.getElementById("targetRoleCountBadge").innerText = totalPlayersCount;
             let indepCount = parseInt(document.getElementById("independentCount").value) || 0;
             document.getElementById("independentSection").style.display = indepCount > 0 ? "block" : "none";
         }
@@ -633,12 +941,99 @@
         function goToStep4() {
             hasLastMoveCard = (document.querySelector('input[name="lastMoveOption"]:checked').value === "yes");
             document.getElementById("step3").style.display = "none";
-            document.getElementById("step4").style.display = "block";
-            const namesContainer = document.getElementById("namesContainer");
-            namesContainer.innerHTML = "";
-            for (let i = 1; i <= totalPlayersCount; i++) {
-                namesContainer.innerHTML += `<input type="text" class="name-input" id="playerName${i}" placeholder="نام بازیکن ${i}">`;
+
+            if (gameMode === "online_god") {
+                createOnlineLobby();
+            } else {
+                document.getElementById("step4").style.display = "block";
+                const namesContainer = document.getElementById("namesContainer");
+                namesContainer.innerHTML = "";
+                for (let i = 1; i <= totalPlayersCount; i++) {
+                    namesContainer.innerHTML += `<input type="text" class="name-input" id="playerName${i}" placeholder="نام بازیکن ${i}">`;
+                }
             }
+        }
+
+        function createOnlineLobby() {
+            onlineRoomCode = Math.floor(1000 + Math.random() * 9000).toString();
+            document.getElementById("displayRoomCode").innerText = onlineRoomCode;
+            document.getElementById("lobbyTargetCount").innerText = totalPlayersCount;
+            document.getElementById("onlineLobbyScreen").style.display = "block";
+
+            const qrContainer = document.getElementById("lobbyQrCode");
+            qrContainer.innerHTML = "";
+            const baseUrl = window.location.href.split('?')[0].split('#')[0];
+            const joinUrl = `${baseUrl}?room=${onlineRoomCode}`;
+            
+            new QRCode(qrContainer, {
+                text: joinUrl,
+                width: 170,
+                height: 170,
+                colorDark : "#12161f",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.M
+            });
+
+            db.ref(`rooms/${onlineRoomCode}/meta`).set({
+                createdAt: Date.now(),
+                targetPlayers: totalPlayersCount
+            });
+
+            db.ref(`rooms/${onlineRoomCode}/lobby`).on("value", snap => {
+                const val = snap.val() || {};
+                onlineLobbyPlayers = Object.keys(val).map(token => ({
+                    token: token,
+                    name: val[token].name
+                }));
+
+                document.getElementById("lobbyJoinedCount").innerText = onlineLobbyPlayers.length;
+                const container = document.getElementById("lobbyPlayersContainer");
+                if (onlineLobbyPlayers.length === 0) {
+                    container.innerHTML = `<span style="color: var(--text-muted); font-size: 13px;">در انتظار ورود بازیکنان...</span>`;
+                } else {
+                    container.innerHTML = onlineLobbyPlayers.map(p => `<span class="lobby-player-chip">👤 ${p.name}</span>`).join("");
+                }
+            });
+        }
+
+        function distributeOnlineRoles() {
+            if (onlineLobbyPlayers.length !== totalPlayersCount) {
+                if (!confirm(`⚠️ تعداد بازیکنان حاضر (${onlineLobbyPlayers.length} نفر) با تعداد نقش‌های انتخاب‌شده (${totalPlayersCount} نقش) برابر نیست! مطمئن هستید که می‌خواهید ادامه دهید؟`)) {
+                    return;
+                }
+            }
+
+            let shuffled = [...selectedRolesGlobal].sort(() => Math.random() - 0.5);
+            playersData = onlineLobbyPlayers.map((p, index) => {
+                const assigned = shuffled[index] || { role: "شهروند ساده", team: "citizen" };
+                const playerObj = {
+                    id: index,
+                    token: p.token,
+                    name: p.name,
+                    role: assigned.role,
+                    team: assigned.team,
+                    seen: true,
+                    isAlive: true,
+                    warnings: 0,
+                    dailyChallenges: 0,
+                    silenced: false,
+                    canVote: true
+                };
+                syncPlayerPrivateRoleToFirebase(playerObj);
+                return playerObj;
+            });
+
+            db.ref(`rooms/${onlineRoomCode}/lobby`).off();
+            initLastMoveDeck();
+            document.getElementById("onlineLobbyScreen").style.display = "none";
+            document.getElementById("godDashboard").style.display = "block";
+            document.getElementById("onlineBadge").style.display = "inline-block";
+            document.getElementById("dashRoomCode").innerText = onlineRoomCode;
+
+            addLog(`🌐 اتاق آنلاین #${onlineRoomCode} با ${playersData.length} بازیکن آغاز شد!`);
+            renderDashboard();
+            syncPublicStateToFirebase();
+            saveGameState();
         }
 
         function assignRolesAndGoToStep5() {
@@ -691,7 +1086,7 @@
             initLastMoveDeck();
             document.getElementById("step5").style.display = "none";
             document.getElementById("godDashboard").style.display = "block";
-            addLog("بازی آغاز شد! فاز معارفه.");
+            addLog("بازی آفلاین آغاز شد! فاز معارفه.");
             renderDashboard();
             saveGameState();
         }
@@ -761,6 +1156,7 @@
                     </div>
                 `;
             });
+            syncPublicStateToFirebase();
             saveGameState();
         }
 
@@ -852,6 +1248,7 @@
             playersData[editingPlayerId].role = newRole;
             playersData[editingPlayerId].team = getTeamByRoleName(newRole);
             
+            syncPlayerPrivateRoleToFirebase(playersData[editingPlayerId]);
             addLog(`🎭 تغییر نقش: نقش ${playersData[editingPlayerId].name} از «${oldRole}» به «${newRole}» تغییر کرد.`);
             closeChangeRoleModal();
             renderDashboard();
@@ -870,6 +1267,8 @@
             p2.role = tempRole;
             p2.team = tempTeam;
 
+            syncPlayerPrivateRoleToFirebase(p1);
+            syncPlayerPrivateRoleToFirebase(p2);
             addLog(`🔄 جابه‌جایی نقش: نقش ${p1.name} (${p1.role}) و ${p2.name} (${p2.role}) جابه‌جا شد.`);
             closeChangeRoleModal();
             renderDashboard();
