@@ -149,6 +149,41 @@
             padding-top: 10px;
         }
 
+        /* پیش‌نمایش و ویرایش نقش‌ها قبل از پخش */
+        .preview-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--card-bg);
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-right: 4px solid var(--accent-blue);
+            gap: 10px;
+        }
+        .preview-row.team-mafia { border-right-color: var(--accent-red); }
+        .preview-row.team-independent { border-right-color: var(--accent-orange); }
+        .preview-name {
+            font-weight: bold;
+            font-size: 16px;
+            text-align: right;
+            flex: 1;
+            min-width: 120px;
+        }
+        .preview-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .preview-controls select {
+            margin: 0;
+            padding: 7px 10px;
+            font-size: 14px;
+            min-width: 155px;
+        }
+
         .players-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -459,7 +494,7 @@
     <div class="container" id="step4" style="display: none;">
         <h1>ورود اسامی بازیکنان 👥</h1>
         <div id="namesContainer" class="setup-group"></div>
-        <button class="btn-green" style="width: 100%; font-size: 17px;" onclick="assignRolesAndGoToStep5()">پخش نقش‌ها 🎲</button>
+        <button class="btn-green" style="width: 100%; font-size: 17px;" onclick="prepareOfflinePreview()">قرعه‌کشی و بازبینی نقش‌ها توسط گاد 👁️</button>
     </div>
 
     <!-- مرحله 4 (آنلاین): لابی انتظار گاد -->
@@ -481,7 +516,36 @@
             </div>
         </div>
 
-        <button class="btn-green" id="distributeOnlineBtn" style="width: 100%; font-size: 17px;" onclick="distributeOnlineRoles()">پخش نقش‌ها روی گوشی بازیکنان و ورود به پنل 🚀</button>
+        <button class="btn-green" id="distributeOnlineBtn" style="width: 100%; font-size: 17px;" onclick="prepareOnlinePreview()">قرعه‌کشی و بازبینی نقش‌ها توسط گاد 👁️</button>
+    </div>
+
+    <!-- مرحله بازبینی و تایید نقش‌ها توسط گاد قبل از پخش -->
+    <div class="container" id="godPreviewScreen" style="display: none;">
+        <h1 style="margin-bottom: 6px;">بازبینی و تایید نقش‌ها توسط گاد 🕵️‍♂️</h1>
+        <p style="color: var(--accent-orange); font-size: 14px; margin-top: 0;">
+            ⚠️ فقط خودتان ببینید! قبل از ارسال یا نمایش نقش به بازیکنان، می‌توانید نقش هر فرد را تغییر دهید یا با دیگری جابه‌جا کنید.
+        </p>
+
+        <div class="setup-group" id="godPreviewList"></div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+            <button class="btn-purple" style="flex: 1; min-width: 180px;" onclick="reshufflePreviewRoles()">بُر زدن مجدد تصادفی 🎲</button>
+            <button class="btn-green" style="flex: 2; min-width: 220px; font-size: 17px;" onclick="confirmAndDistributeRoles()">تایید نهایی و پخش نقش‌ها ✅🚀</button>
+        </div>
+    </div>
+
+    <!-- پاپ‌آپ جابه‌جایی نقش در صفحه پیش‌نمایش گاد -->
+    <div id="previewSwapModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--accent-orange); margin-top: 0;">جابه‌جایی نقش در پیش‌نمایش 🔄</h3>
+            <p id="previewSwapTitle" style="font-weight: bold;"></p>
+            <div style="text-align: right; margin: 15px 0;">
+                <label style="font-size: 14px; color: var(--text-muted);">انتخاب بازیکن برای جابه‌جایی نقش:</label>
+                <select id="previewSwapTargetSelect" style="width: 100%; margin: 8px 0;"></select>
+                <button class="btn-purple" style="width: 100%;" onclick="applyPreviewSwap()">انجام جابه‌جایی 🔄</button>
+            </div>
+            <button class="btn-red" style="width: 100%;" onclick="closePreviewSwapModal()">انصراف ❌</button>
+        </div>
     </div>
 
     <!-- مرحله 5 (آفلاین): پخش نقش‌ها -->
@@ -609,13 +673,14 @@
         let playersData = []; 
         let currentPlayerIndex = -1;
         let editingPlayerId = -1;
+        let previewSwapIndex = -1;
         let dayCount = 0;
         let isDay = true; 
         let timerInterval;
         let selectedRolesGlobal = [];
 
         function hideAllScreens() {
-            ["homeScreen", "playerJoinScreen", "playerGameScreen", "step1", "step2", "step3", "step4", "step5", "onlineLobbyScreen", "godDashboard"].forEach(id => {
+            ["homeScreen", "playerJoinScreen", "playerGameScreen", "step1", "step2", "step3", "step4", "step5", "onlineLobbyScreen", "godPreviewScreen", "godDashboard"].forEach(id => {
                 document.getElementById(id).style.display = "none";
             });
         }
@@ -996,7 +1061,37 @@
             });
         }
 
-        function distributeOnlineRoles() {
+        // ============================================================
+        // مرحله بازبینی و ویرایش نقش‌ها توسط گاد قبل از پخش (آفلاین و آنلاین)
+        // ============================================================
+        function prepareOfflinePreview() {
+            let names = [];
+            for (let i = 1; i <= totalPlayersCount; i++) {
+                let nameVal = document.getElementById(`playerName${i}`).value.trim();
+                if (nameVal === "") nameVal = `بازیکن ${i}`;
+                names.push(nameVal);
+            }
+
+            let shuffled = [...selectedRolesGlobal].sort(() => Math.random() - 0.5);
+            playersData = names.map((name, index) => ({
+                id: index,
+                name: name,
+                role: shuffled[index].role,
+                team: shuffled[index].team,
+                seen: false,
+                isAlive: true,
+                warnings: 0,
+                dailyChallenges: 0,
+                silenced: false,
+                canVote: true
+            }));
+
+            document.getElementById("step4").style.display = "none";
+            document.getElementById("godPreviewScreen").style.display = "block";
+            renderGodPreviewList();
+        }
+
+        function prepareOnlinePreview() {
             if (onlineLobbyPlayers.length !== totalPlayersCount) {
                 if (!confirm(`⚠️ تعداد بازیکنان حاضر (${onlineLobbyPlayers.length} نفر) با تعداد نقش‌های انتخاب‌شده (${totalPlayersCount} نقش) برابر نیست! مطمئن هستید که می‌خواهید ادامه دهید؟`)) {
                     return;
@@ -1006,7 +1101,7 @@
             let shuffled = [...selectedRolesGlobal].sort(() => Math.random() - 0.5);
             playersData = onlineLobbyPlayers.map((p, index) => {
                 const assigned = shuffled[index] || { role: "شهروند ساده", team: "citizen" };
-                const playerObj = {
+                return {
                     id: index,
                     token: p.token,
                     name: p.name,
@@ -1019,48 +1114,125 @@
                     silenced: false,
                     canVote: true
                 };
-                syncPlayerPrivateRoleToFirebase(playerObj);
-                return playerObj;
             });
 
-            db.ref(`rooms/${onlineRoomCode}/lobby`).off();
-            initLastMoveDeck();
             document.getElementById("onlineLobbyScreen").style.display = "none";
-            document.getElementById("godDashboard").style.display = "block";
-            document.getElementById("onlineBadge").style.display = "inline-block";
-            document.getElementById("dashRoomCode").innerText = onlineRoomCode;
-
-            addLog(`🌐 اتاق آنلاین #${onlineRoomCode} با ${playersData.length} بازیکن آغاز شد!`);
-            renderDashboard();
-            syncPublicStateToFirebase();
-            saveGameState();
+            document.getElementById("godPreviewScreen").style.display = "block";
+            renderGodPreviewList();
         }
 
-        function assignRolesAndGoToStep5() {
-            let names = [];
-            for (let i = 1; i <= totalPlayersCount; i++) {
-                let nameVal = document.getElementById(`playerName${i}`).value.trim();
-                if (nameVal === "") nameVal = `بازیکن ${i}`;
-                names.push(nameVal);
+        function renderGodPreviewList() {
+            const container = document.getElementById("godPreviewList");
+            container.innerHTML = "";
+
+            const allRoles = [
+                ...defaultMafia.map(r => ({r, t: 'مافیا'})),
+                ...defaultCitizen.map(r => ({r, t: 'شهروند'})),
+                ...defaultIndependent.map(r => ({r, t: 'مستقل'}))
+            ];
+
+            playersData.forEach((p, index) => {
+                let teamIcon = p.team === 'mafia' ? '🎩' : (p.team === 'independent' ? '🐺' : '🧑‍🌾');
+                let rowClass = `preview-row team-${p.team}`;
+
+                let optionsHtml = allRoles.map(item => 
+                    `<option value="${item.r}" ${item.r === p.role ? 'selected' : ''}>${item.r} (${item.t})</option>`
+                ).join("");
+
+                container.innerHTML += `
+                    <div class="${rowClass}">
+                        <div class="preview-name">${teamIcon} ${p.name}</div>
+                        <div class="preview-controls">
+                            <select onchange="updatePreviewPlayerRole(${index}, this.value)">
+                                ${optionsHtml}
+                            </select>
+                            <button class="action-btn btn-purple" onclick="openPreviewSwapModal(${index})">جابه‌جایی 🔄</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function updatePreviewPlayerRole(index, newRole) {
+            playersData[index].role = newRole;
+            playersData[index].team = getTeamByRoleName(newRole);
+            renderGodPreviewList();
+        }
+
+        function reshufflePreviewRoles() {
+            let currentPool = playersData.map(p => ({ role: p.role, team: p.team }));
+            currentPool.sort(() => Math.random() - 0.5);
+            playersData.forEach((p, idx) => {
+                p.role = currentPool[idx].role;
+                p.team = currentPool[idx].team;
+            });
+            renderGodPreviewList();
+        }
+
+        function openPreviewSwapModal(index) {
+            previewSwapIndex = index;
+            const player = playersData[index];
+            document.getElementById("previewSwapTitle").innerText = `بازیکن: ${player.name} (نقش فعلی: ${player.role})`;
+
+            const select = document.getElementById("previewSwapTargetSelect");
+            select.innerHTML = "";
+            playersData.forEach((p, idx) => {
+                if (idx !== index) {
+                    select.innerHTML += `<option value="${idx}">${p.name} (${p.role})</option>`;
+                }
+            });
+
+            document.getElementById("previewSwapModal").style.display = "flex";
+        }
+
+        function closePreviewSwapModal() {
+            document.getElementById("previewSwapModal").style.display = "none";
+            previewSwapIndex = -1;
+        }
+
+        function applyPreviewSwap() {
+            if (previewSwapIndex === -1) return;
+            const targetIdx = parseInt(document.getElementById("previewSwapTargetSelect").value);
+            const p1 = playersData[previewSwapIndex];
+            const p2 = playersData[targetIdx];
+
+            const tempRole = p1.role;
+            const tempTeam = p1.team;
+            p1.role = p2.role;
+            p1.team = p2.team;
+            p2.role = tempRole;
+            p2.team = tempTeam;
+
+            closePreviewSwapModal();
+            renderGodPreviewList();
+        }
+
+        function confirmAndDistributeRoles() {
+            document.getElementById("godPreviewScreen").style.display = "none";
+
+            if (gameMode === "online_god") {
+                playersData.forEach(playerObj => {
+                    syncPlayerPrivateRoleToFirebase(playerObj);
+                });
+
+                db.ref(`rooms/${onlineRoomCode}/lobby`).off();
+                initLastMoveDeck();
+                document.getElementById("godDashboard").style.display = "block";
+                document.getElementById("onlineBadge").style.display = "inline-block";
+                document.getElementById("dashRoomCode").innerText = onlineRoomCode;
+
+                addLog(`🌐 اتاق آنلاین #${onlineRoomCode} با ${playersData.length} بازیکن پس از تایید گاد آغاز شد!`);
+                renderDashboard();
+                syncPublicStateToFirebase();
+                saveGameState();
+            } else {
+                const grid = document.getElementById("playersGrid");
+                grid.innerHTML = "";
+                playersData.forEach((player, index) => {
+                    grid.innerHTML += `<div class="player-card" id="card${index}" onclick="showRole(${index})">${player.name}</div>`;
+                });
+                document.getElementById("step5").style.display = "block";
             }
-
-            let shuffled = [...selectedRolesGlobal].sort(() => Math.random() - 0.5);
-
-            playersData = names.map((name, index) => {
-                return { 
-                    id: index, name: name, role: shuffled[index].role, team: shuffled[index].team, seen: false,
-                    isAlive: true, warnings: 0, dailyChallenges: 0, silenced: false, canVote: true 
-                };
-            });
-
-            const grid = document.getElementById("playersGrid");
-            grid.innerHTML = "";
-            playersData.forEach((player, index) => {
-                grid.innerHTML += `<div class="player-card" id="card${index}" onclick="showRole(${index})">${player.name}</div>`;
-            });
-
-            document.getElementById("step4").style.display = "none";
-            document.getElementById("step5").style.display = "block";
         }
 
         function showRole(index) {
